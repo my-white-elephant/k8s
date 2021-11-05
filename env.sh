@@ -98,6 +98,12 @@ fun_download_kubeadm_images()
     done
 }
 
+fun_install_calico()
+{
+    curl https://docs.projectcalico.org/manifests/calico.yaml -O
+    kubectl apply -f calico.yaml
+}
+
 ##################### main #####################
 # fun_version
 
@@ -105,7 +111,11 @@ fun_download_kubeadm_images()
 #fun_check_port
 #fun_off_swap
 
-fun_download_kubeadm_images
+#fun_download_kubeadm_images
 
+#fun_install_calico
 
-kubeadm init --config kubeadm.yaml
+#kubeadm init --config kubeadm.yaml
+#mkdir -p $HOME/.kube
+#sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
+#sudo chown $(id -u):$(id -g) $HOME/.kube/config
