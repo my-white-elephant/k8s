@@ -1,6 +1,7 @@
 #!/bin/bash
 # wcq @ 2021.11.4
 
+step=1
 ##################### fun #####################
 fun_version()
 {
@@ -54,11 +55,57 @@ fun_off_swap()
 
     free -h
 }
+
+fun_download_kubeadm_images()
+{
+    for line in `kubeadm config images list`
+    do
+	line=`echo $line | sed -e 's#k8s.gcr.io/##g'`
+	kube_image_list=(${kube_image_list[@]} $line)
+    done
+
+    for image in ${kube_image_list[@]}
+    do
+	if ! [[ $image =~ "coredns" ]];then
+	    image=clay2019/$image
+	else
+	    image=`echo $image |sed -e 's#:v#:#g'`
+	fi
+
+	tput setaf 3
+	printf 'step%-2s %-50s\n' $((step++)) "docker pull $image"
+	tput sgr0
+	
+	docker pull $image
+    done
+
+    for image in ${kube_image_list[@]}
+    do
+	if ! [[ $image =~ "coredns" ]];then
+	    tag_image=k8s.gcr.io/$image
+	    image=clay2019/$image
+	else
+	    tag_image=k8s.gcr.io/$image
+	    image=`echo $image |sed -e 's#:v#:#g'`
+	fi
+
+	tput setaf 3
+	printf 'step%-2s %-50s\n' $((step++)) "docker mv $image -> $tag_image"
+	tput sgr0
+
+	docker tag $image $tag_image
+	docker image rm $image
+    done
+}
+
 ##################### main #####################
 # fun_version
 
-fun_check_iptable 
+#fun_check_iptable
+#fun_check_port
+#fun_off_swap
 
-fun_check_port 
+fun_download_kubeadm_images
 
-fun_off_swap 
+
+kubeadm init --config kubeadm.yaml
