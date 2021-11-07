@@ -5,25 +5,40 @@ step=1
 ##################### fun #####################
 fun_version()
 {
+    tput setaf 3
+    printf 'step%-2s %-50s\n' $((step++)) "kubeadm version"
+    tput sgr0
     kubeadm version
-    kubectl version
+
+    tput setaf 3
+    printf 'step%-2s %-50s\n' $((step++)) "kubectl version"
+    tput sgr0
+    kubectl version --client
+
+    tput setaf 3
+    printf 'step%-2s %-50s\n' $((step++)) "kubelet version"
+    tput sgr0
     kubelet --version
 }
 
 fun_check_iptable()
 {
+    tput setaf 3
+    printf 'step%-2s %-50s\n' $((step++)) "set br_netfilter"
+    tput sgr0
+
     # load mode
     sudo modprobe br_netfilter
 
     #
-    `cat <<EOF | sudo tee /etc/modules-load.d/k8s.conf
-br_netfilter
-EOF`
+    sudo echo -e "br_netfilter" > /etc/modules-load.d/k8s.conf
 
-    `cat <<EOF | sudo tee /etc/sysctl.d/k8s.conf
-net.bridge.bridge-nf-call-ip6tables = 1
-net.bridge.bridge-nf-call-iptables = 1
-EOF`
+    
+    tput setaf 3
+    printf 'step%-2s %-50s\n' $((step++)) "set iptable"
+    tput sgr0
+    sudo echo -e "net.bridge.bridge-nf-call-ip6tables = 1" >  /etc/sysctl.d/k8s.conf
+    sudo echo -e "net.bridge.bridge-nf-call-iptables = 1"  >> /etc/sysctl.d/k8s.conf
 
     sudo sysctl --system > /dev/null
 }
@@ -31,7 +46,9 @@ EOF`
 fun_check_port()
 {
     # master-node
-    echo -e "master-node"
+    tput setaf 3
+    printf 'step%-2s %-50s\n' $((step++)) "check master port"
+    tput sgr0
     ss sport -l eq 6443  |grep -v "Address"
     ss sport -l eq 2379  |grep -v "Address"
     ss sport -l eq 2380  |grep -v "Address"
@@ -41,23 +58,37 @@ fun_check_port()
 
 
     # node
-    echo -e "node"
+    tput setaf 3
+    printf 'step%-2s %-50s\n' $((step++)) "check node port"
+    tput sgr0
     ss sport -l eq 10250 |grep -v "Address"
     ss sport -l ge 30000 sport le 32767 |grep -v "Address"
 }
 
 fun_off_swap()
 {
+    tput setaf 3
+    printf 'step%-2s %-50s\n' $((step++)) "off swap"
+    tput sgr0
+
     # on
     #sudo swapon -a
     # off
     sudo swapoff -a
 
-    free -h
+    #free -h
 }
 
 fun_download_kubeadm_images()
 {
+    tput setaf 2
+    read -p "Are you sure to download images? [y/*n] " input
+    tput sgr0
+    case $input in
+	y) ;;
+	*)   exit 0 ;;
+    esac
+
     for line in `kubeadm config images list`
     do
 	line=`echo $line | sed -e 's#k8s.gcr.io/##g'`
@@ -98,24 +129,11 @@ fun_download_kubeadm_images()
     done
 }
 
-fun_install_calico()
-{
-    curl https://docs.projectcalico.org/manifests/calico.yaml -O
-    kubectl apply -f calico.yaml
-}
-
 ##################### main #####################
-# fun_version
+fun_version
 
-#fun_check_iptable
-#fun_check_port
-#fun_off_swap
+fun_check_iptable
+fun_check_port
+fun_off_swap
 
-#fun_download_kubeadm_images
-
-#fun_install_calico
-
-#kubeadm init --config kubeadm.yaml
-#mkdir -p $HOME/.kube
-#sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
-#sudo chown $(id -u):$(id -g) $HOME/.kube/config
+fun_download_kubeadm_images
