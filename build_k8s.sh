@@ -26,7 +26,7 @@ fun_act()
     printf 'step%-2s %-20s\n' $((step++)) "tar crictl"
     tput sgr0
 
-    sudo tar -C $INSTALL_DIR -xzf crictl-*
+    sudo tar -C $INSTALL_DIR -xf crictl-*
 
     # kubeadm, kubelet, kubectl
     tput setaf 3
