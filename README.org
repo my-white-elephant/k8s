@@ -1,0 +1,10 @@
+*目标*
+docker多机器编排工具
+
+
+*流程*
+1. k8s_set_env.sh 检测安装环境
+2. k8s_install.sh 下载并安装k8s需要的文件
+3. k8s_build.sh   创建k8s集群
+4. ingress_nginx_build.sh   安装对外接口
+5. kube_prometheus_build.sh 安装k8s监控
